@@ -23,8 +23,589 @@
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=Plus+Jakarta+Sans:ital,wght@0,200..800;1,200..800&display=swap" rel="stylesheet">
     <script type="module" crossorigin src="/index-da4_9z1j.js"></script>
     <link rel="stylesheet" crossorigin href="/index-c0nqtzwa.css">
+    
+    <!-- E-commerce Cart System Styles -->
+    <style>
+      /* Floating Cart Button */
+      .jrp-cart-btn {
+        position: fixed;
+        bottom: 24px;
+        right: 24px;
+        width: 60px;
+        height: 60px;
+        background: linear-gradient(135deg, #2d6b45 0%, #1e4d31 100%);
+        border-radius: 50%;
+        border: none;
+        cursor: pointer;
+        box-shadow: 0 4px 20px rgba(45, 107, 69, 0.4);
+        z-index: 9999;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.3s ease;
+        font-size: 24px;
+      }
+      .jrp-cart-btn:hover {
+        transform: scale(1.1);
+        box-shadow: 0 6px 28px rgba(45, 107, 69, 0.5);
+      }
+      .jrp-cart-badge {
+        position: absolute;
+        top: -4px;
+        right: -4px;
+        background: #e53935;
+        color: white;
+        font-size: 12px;
+        font-weight: 700;
+        min-width: 22px;
+        height: 22px;
+        border-radius: 11px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+      }
+      
+      /* Cart Sidebar */
+      .jrp-cart-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(0,0,0,0.5);
+        z-index: 10000;
+        opacity: 0;
+        visibility: hidden;
+        transition: all 0.3s ease;
+      }
+      .jrp-cart-overlay.open {
+        opacity: 1;
+        visibility: visible;
+      }
+      .jrp-cart-sidebar {
+        position: fixed;
+        top: 0;
+        right: -400px;
+        width: 100%;
+        max-width: 400px;
+        height: 100%;
+        background: white;
+        z-index: 10001;
+        transition: right 0.3s ease;
+        display: flex;
+        flex-direction: column;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+      }
+      .jrp-cart-sidebar.open {
+        right: 0;
+      }
+      .jrp-cart-header {
+        padding: 20px;
+        border-bottom: 1px solid #e5e7eb;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .jrp-cart-header h2 {
+        font-family: 'Playfair Display', serif;
+        color: #2d6b45;
+        font-size: 1.5rem;
+        margin: 0;
+      }
+      .jrp-cart-close {
+        background: none;
+        border: none;
+        font-size: 28px;
+        cursor: pointer;
+        color: #666;
+        padding: 0;
+        line-height: 1;
+      }
+      .jrp-cart-items {
+        flex: 1;
+        overflow-y: auto;
+        padding: 16px;
+      }
+      .jrp-cart-empty {
+        text-align: center;
+        padding: 40px 20px;
+        color: #888;
+      }
+      .jrp-cart-item {
+        display: flex;
+        gap: 12px;
+        padding: 12px;
+        background: #f9fafb;
+        border-radius: 12px;
+        margin-bottom: 12px;
+      }
+      .jrp-cart-item img {
+        width: 70px;
+        height: 70px;
+        object-fit: cover;
+        border-radius: 8px;
+      }
+      .jrp-cart-item-info {
+        flex: 1;
+      }
+      .jrp-cart-item-name {
+        font-weight: 600;
+        color: #333;
+        font-size: 0.95rem;
+        margin-bottom: 4px;
+      }
+      .jrp-cart-item-price {
+        color: #2d6b45;
+        font-weight: 700;
+        font-size: 1.1rem;
+      }
+      .jrp-cart-item-qty {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-top: 8px;
+      }
+      .jrp-qty-btn {
+        width: 28px;
+        height: 28px;
+        border: 1px solid #ddd;
+        background: white;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .jrp-qty-btn:hover {
+        background: #f3f4f6;
+      }
+      .jrp-cart-item-remove {
+        background: none;
+        border: none;
+        color: #e53935;
+        cursor: pointer;
+        font-size: 20px;
+        padding: 4px;
+      }
+      .jrp-cart-footer {
+        padding: 20px;
+        border-top: 1px solid #e5e7eb;
+        background: #f9fafb;
+      }
+      .jrp-cart-total {
+        display: flex;
+        justify-content: space-between;
+        font-size: 1.2rem;
+        font-weight: 700;
+        margin-bottom: 16px;
+      }
+      .jrp-cart-total span:last-child {
+        color: #2d6b45;
+      }
+      .jrp-checkout-btn {
+        width: 100%;
+        padding: 16px;
+        background: linear-gradient(135deg, #25D366 0%, #128C7E 100%);
+        color: white;
+        border: none;
+        border-radius: 12px;
+        font-size: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        transition: all 0.3s ease;
+      }
+      .jrp-checkout-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(37, 211, 102, 0.4);
+      }
+      
+      /* Add to Cart Button Injection */
+      .jrp-add-cart-btn {
+        background: linear-gradient(135deg, #2d6b45 0%, #1e4d31 100%) !important;
+        color: white !important;
+        padding: 12px 24px !important;
+        border: none !important;
+        border-radius: 8px !important;
+        font-weight: 600 !important;
+        cursor: pointer !important;
+        transition: all 0.3s ease !important;
+        font-family: 'Plus Jakarta Sans', sans-serif !important;
+        font-size: 0.95rem !important;
+      }
+      .jrp-add-cart-btn:hover {
+        transform: translateY(-2px) !important;
+        box-shadow: 0 4px 12px rgba(45, 107, 69, 0.3) !important;
+      }
+      .jrp-added-feedback {
+        background: #4caf50 !important;
+      }
+      
+      /* Toast Notification */
+      .jrp-toast {
+        position: fixed;
+        bottom: 100px;
+        right: 24px;
+        background: #333;
+        color: white;
+        padding: 12px 20px;
+        border-radius: 8px;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-size: 0.9rem;
+        z-index: 10002;
+        opacity: 0;
+        transform: translateY(20px);
+        transition: all 0.3s ease;
+      }
+      .jrp-toast.show {
+        opacity: 1;
+        transform: translateY(0);
+      }
+      
+      @media (max-width: 480px) {
+        .jrp-cart-sidebar {
+          max-width: 100%;
+        }
+        .jrp-cart-btn {
+          bottom: 16px;
+          right: 16px;
+          width: 54px;
+          height: 54px;
+        }
+      }
+    </style>
   </head>
   <body>
     <div id="root"></div>
+    
+    <!-- Floating Cart Button -->
+    <button class="jrp-cart-btn" onclick="JRPCart.toggle()" aria-label="Shopping Cart">
+      🛒
+      <span class="jrp-cart-badge" id="jrp-cart-count">0</span>
+    </button>
+    
+    <!-- Cart Overlay -->
+    <div class="jrp-cart-overlay" id="jrp-cart-overlay" onclick="JRPCart.close()"></div>
+    
+    <!-- Cart Sidebar -->
+    <div class="jrp-cart-sidebar" id="jrp-cart-sidebar">
+      <div class="jrp-cart-header">
+        <h2>🛒 Your Cart</h2>
+        <button class="jrp-cart-close" onclick="JRPCart.close()">×</button>
+      </div>
+      <div class="jrp-cart-items" id="jrp-cart-items">
+        <div class="jrp-cart-empty">Your cart is empty</div>
+      </div>
+      <div class="jrp-cart-footer">
+        <div class="jrp-cart-total">
+          <span>Total:</span>
+          <span id="jrp-cart-total">₹0</span>
+        </div>
+        <button class="jrp-checkout-btn" onclick="JRPCart.checkout()">
+          <span>💬</span> Checkout via WhatsApp
+        </button>
+      </div>
+    </div>
+    
+    <!-- Toast -->
+    <div class="jrp-toast" id="jrp-toast"></div>
+    
+    <!-- E-commerce Cart System Script -->
+    <script>
+      // ============================================
+      // JeevanRP Cart System - Configuration
+      // ============================================
+      
+      // 🔧 CHANGE THIS TO YOUR WHATSAPP NUMBER (with country code, no +)
+      const WHATSAPP_NUMBER = '919876543210';
+      
+      // 🔧 YOUR UPI ID FOR PAYMENT
+      const UPI_ID = 'yourname@paytm';
+      
+      // 🔧 YOUR 4 PRODUCTS
+      const PRODUCTS = [
+        {
+          id: 'immunity-booster',
+          name: 'Premium Immunity Booster',
+          price: 1499,
+          image: '/assets/ayurvedic_immunity_booster_product_shot-bd4_rtkw.png'
+        },
+        {
+          id: 'hair-oil',
+          name: 'Ayurvedic Hair Growth Oil',
+          price: 899,
+          image: '/assets/ayurvedic_hair_oil_product_shot-a-4mltqs.png'
+        },
+        {
+          id: 'digestive-powder',
+          name: 'Ayurvedic Digestive Powder',
+          price: 699,
+          image: '/assets/ayurvedic_digestive_powder_product_shot-67nf2bm-.png'
+        },
+        {
+          id: 'consultation',
+          name: 'Doctor Consultation',
+          price: 999,
+          image: '/assets/ayurvedic_doctor_consultation-csa6q1is.png'
+        }
+      ];
+      
+      // ============================================
+      // Cart System Logic
+      // ============================================
+      
+      const JRPCart = {
+        items: JSON.parse(localStorage.getItem('jrp_cart') || '[]'),
+        
+        init() {
+          this.updateUI();
+          this.injectAddToCartButtons();
+          
+          // Re-inject buttons when React updates DOM
+          const observer = new MutationObserver(() => {
+            setTimeout(() => this.injectAddToCartButtons(), 100);
+          });
+          observer.observe(document.getElementById('root'), { childList: true, subtree: true });
+        },
+        
+        save() {
+          localStorage.setItem('jrp_cart', JSON.stringify(this.items));
+          this.updateUI();
+        },
+        
+        add(productId) {
+          const product = PRODUCTS.find(p => p.id === productId);
+          if (!product) return;
+          
+          const existing = this.items.find(item => item.id === productId);
+          if (existing) {
+            existing.qty += 1;
+          } else {
+            this.items.push({ ...product, qty: 1 });
+          }
+          
+          this.save();
+          this.toast(`${product.name} added to cart!`);
+        },
+        
+        remove(productId) {
+          this.items = this.items.filter(item => item.id !== productId);
+          this.save();
+        },
+        
+        updateQty(productId, delta) {
+          const item = this.items.find(i => i.id === productId);
+          if (!item) return;
+          
+          item.qty += delta;
+          if (item.qty <= 0) {
+            this.remove(productId);
+          } else {
+            this.save();
+          }
+        },
+        
+        getTotal() {
+          return this.items.reduce((sum, item) => sum + (item.price * item.qty), 0);
+        },
+        
+        getCount() {
+          return this.items.reduce((sum, item) => sum + item.qty, 0);
+        },
+        
+        updateUI() {
+          // Update badge
+          const count = this.getCount();
+          document.getElementById('jrp-cart-count').textContent = count;
+          document.getElementById('jrp-cart-count').style.display = count > 0 ? 'flex' : 'none';
+          
+          // Update total
+          document.getElementById('jrp-cart-total').textContent = '₹' + this.getTotal().toLocaleString('en-IN');
+          
+          // Update items list
+          const container = document.getElementById('jrp-cart-items');
+          if (this.items.length === 0) {
+            container.innerHTML = '<div class="jrp-cart-empty">🛒 Your cart is empty<br><small>Add some products!</small></div>';
+            return;
+          }
+          
+          container.innerHTML = this.items.map(item => `
+            <div class="jrp-cart-item">
+              <img src="${item.image}" alt="${item.name}">
+              <div class="jrp-cart-item-info">
+                <div class="jrp-cart-item-name">${item.name}</div>
+                <div class="jrp-cart-item-price">₹${item.price.toLocaleString('en-IN')}</div>
+                <div class="jrp-cart-item-qty">
+                  <button class="jrp-qty-btn" onclick="JRPCart.updateQty('${item.id}', -1)">−</button>
+                  <span>${item.qty}</span>
+                  <button class="jrp-qty-btn" onclick="JRPCart.updateQty('${item.id}', 1)">+</button>
+                </div>
+              </div>
+              <button class="jrp-cart-item-remove" onclick="JRPCart.remove('${item.id}')">🗑️</button>
+            </div>
+          `).join('');
+        },
+        
+        toggle() {
+          document.getElementById('jrp-cart-sidebar').classList.toggle('open');
+          document.getElementById('jrp-cart-overlay').classList.toggle('open');
+        },
+        
+        close() {
+          document.getElementById('jrp-cart-sidebar').classList.remove('open');
+          document.getElementById('jrp-cart-overlay').classList.remove('open');
+        },
+        
+        checkout() {
+          if (this.items.length === 0) {
+            this.toast('Your cart is empty!');
+            return;
+          }
+          
+          // Build WhatsApp message
+          let message = '🌿 *JeevanRP Ayurveda Order*\n\n';
+          message += '*Items:*\n';
+          
+          this.items.forEach(item => {
+            message += `• ${item.name} x${item.qty} = ₹${(item.price * item.qty).toLocaleString('en-IN')}\n`;
+          });
+          
+          message += `\n*Total: ₹${this.getTotal().toLocaleString('en-IN')}*\n\n`;
+          message += `💳 *UPI ID:* ${UPI_ID}\n\n`;
+          message += 'Please share your:\n';
+          message += '📍 Delivery Address\n';
+          message += '📱 Contact Number\n';
+          
+          const encoded = encodeURIComponent(message);
+          window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encoded}`, '_blank');
+        },
+        
+        toast(msg) {
+          const toast = document.getElementById('jrp-toast');
+          toast.textContent = msg;
+          toast.classList.add('show');
+          setTimeout(() => toast.classList.remove('show'), 2500);
+        },
+        
+        injectAddToCartButtons() {
+          // Find buttons in the page that might be "Buy Now" or "Add to Cart" buttons
+          const buttons = document.querySelectorAll('button');
+          
+          buttons.forEach(btn => {
+            // Skip if already processed
+            if (btn.dataset.jrpProcessed) return;
+            
+            const text = btn.textContent.toLowerCase().trim();
+            const btnHTML = btn.innerHTML.toLowerCase();
+            
+            // ❌ SKIP these buttons (not product buttons):
+            // - Buttons with only icons (SVG, no meaningful text)
+            // - Cart/bag icon buttons (navigation)
+            // - Buttons in header/nav areas
+            // - Buttons with aria-haspopup (dropdowns/modals)
+            // - Very small buttons (icon-only, less than 3 chars of text)
+            
+            const isIconOnlyButton = btn.querySelector('svg') && text.length < 5;
+            const isCartIconButton = btnHTML.includes('shopping') || btnHTML.includes('cart') || btnHTML.includes('bag');
+            const isInNavHeader = btn.closest('header, nav, [class*="header"], [class*="nav"], [class*="navbar"]');
+            const isModalTrigger = btn.getAttribute('aria-haspopup') === 'dialog';
+            const hasOnlyIcon = btn.childElementCount > 0 && !btn.textContent.replace(/\s/g, '').length;
+            
+            if (isIconOnlyButton || isCartIconButton || isInNavHeader || isModalTrigger || hasOnlyIcon) {
+              btn.dataset.jrpProcessed = 'skip';
+              return;
+            }
+            
+            // ✅ MATCH these buttons:
+            // - Must have actual text like "Buy Now", "Add to Cart", "Order Now", "Shop Now"
+            // - Must be inside a product card area
+            // - Product card must contain price (₹) AND product name
+            
+            const buyButtonKeywords = ['buy now', 'add to cart', 'order now', 'shop now', 'get now', 'purchase'];
+            const isBuyButton = buyButtonKeywords.some(keyword => text.includes(keyword));
+            
+            if (!isBuyButton) {
+              btn.dataset.jrpProcessed = 'skip';
+              return;
+            }
+            
+            // Find the product card container
+            const productCard = btn.closest('[class*="card"], [class*="product"], [class*="item"]') 
+                              || btn.parentElement?.parentElement?.parentElement;
+            
+            if (!productCard) {
+              btn.dataset.jrpProcessed = 'skip';
+              return;
+            }
+            
+            const cardText = productCard.textContent.toLowerCase();
+            const hasPrice = cardText.includes('₹');
+            
+            if (!hasPrice) {
+              btn.dataset.jrpProcessed = 'skip';
+              return;
+            }
+            
+            // Match to a specific product
+            let matchedProduct = null;
+            let bestMatchScore = 0;
+            
+            PRODUCTS.forEach(product => {
+              let score = 0;
+              const nameWords = product.name.toLowerCase().split(' ');
+              
+              // Check how many words from product name appear in card
+              nameWords.forEach(word => {
+                if (word.length > 3 && cardText.includes(word)) score += 1;
+              });
+              
+              // Check if exact price appears
+              if (cardText.includes('₹' + product.price) || 
+                  cardText.includes('₹ ' + product.price) ||
+                  cardText.includes(product.price.toLocaleString('en-IN'))) {
+                score += 3;
+              }
+              
+              if (score > bestMatchScore) {
+                bestMatchScore = score;
+                matchedProduct = product;
+              }
+            });
+            
+            // Only match if we have a confident match (score >= 2)
+            if (matchedProduct && bestMatchScore >= 2) {
+              btn.dataset.jrpProcessed = 'true';
+              btn.dataset.jrpProduct = matchedProduct.id;
+              
+              btn.addEventListener('click', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                JRPCart.add(matchedProduct.id);
+                
+                // Visual feedback
+                const originalText = btn.textContent;
+                btn.textContent = '✓ Added!';
+                btn.classList.add('jrp-added-feedback');
+                setTimeout(() => {
+                  btn.textContent = originalText;
+                  btn.classList.remove('jrp-added-feedback');
+                }, 1500);
+              });
+            } else {
+              btn.dataset.jrpProcessed = 'skip';
+            }
+          });
+        }
+      };
+      
+      // Initialize when DOM is ready
+      document.addEventListener('DOMContentLoaded', () => JRPCart.init());
+      
+      // Also init after a delay for React hydration
+      setTimeout(() => JRPCart.init(), 1000);
+      setTimeout(() => JRPCart.init(), 3000);
+    </script>
   </body>
 </html>
